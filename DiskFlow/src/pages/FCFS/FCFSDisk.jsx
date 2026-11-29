@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import Icon from '../../share/Icon.jsx'
 import DiskView from '../../share/DiskView.jsx'
 import InputForm from '../../share/InputForm.jsx'
 import ModeTabs from '../../share/ModeTabs.jsx'
 import { DEFAULTS, parseInputs } from '../../share/utils.js'
 import { fcfs } from './fcfs.js'
 
-// Overlay FCFS: nomor urut antrian di atas tiap request + garis ke target berikutnya
 const overlay = ({ X, CY, pos, reached, path }) => {
   const next = path[reached + 1]
   return (
@@ -22,14 +22,13 @@ const overlay = ({ X, CY, pos, reached, path }) => {
   )
 }
 
-// Halaman FCFS (animasi disk): head bergerak di dalam piringan yang berputar
 export default function FCFSDisk() {
   const [form, setForm] = useState(DEFAULTS)
   const [res, setRes] = useState(null)
-  const [d, setD] = useState(0) // jarak yang sudah ditempuh head
+  const [d, setD] = useState(0) 
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(5)
-  const [rpm, setRpm] = useState(7200) // kecepatan putar piringan
+  const [rpm, setRpm] = useState(7200) 
   const [error, setError] = useState('')
   const dRef = useRef(0)
   const speedRef = useRef(5)
@@ -52,7 +51,7 @@ export default function FCFSDisk() {
     let raf
     let last = performance.now()
     const tick = (now) => {
-      const dt = Math.max(0, (now - last) / 1000) // timestamp rAF bisa sedikit lebih kecil dari performance.now()
+      const dt = Math.max(0, (now - last) / 1000) 
       last = now
       dRef.current = Math.min(res.total, dRef.current + dt * speedRef.current * (res.max / 6))
       setD(dRef.current)
@@ -86,9 +85,9 @@ export default function FCFSDisk() {
       <p className="lead">Lihat langsung dari dalam disk: piringan berputar dan head hanya mengikuti nomor urut antrian (#1, #2, ...), walau itu berarti bolak-balik jauh antar track.</p>
       <InputForm form={form} setForm={setForm} useDir={false} />
       <div className="controls">
-        <button className="primary" onClick={run}>▶ Jalankan</button>
-        <button disabled={!res} onClick={toggle}>{playing ? '⏸ Jeda' : '⏯ Putar'}</button>
-        <button disabled={!res} onClick={replay}>↺ Ulangi</button>
+        <button className="primary" onClick={run}><Icon name="play" /> Jalankan</button>
+        <button disabled={!res} onClick={toggle}>{playing ? <><Icon name="pause" /> Jeda</> : <><Icon name="play" /> Putar</>}</button>
+        <button disabled={!res} onClick={replay}><Icon name="replay" /> Ulangi</button>
         <label className="speed">Kecepatan: {speed}
           <input type="range" min="1" max="10" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
         </label>
@@ -114,7 +113,7 @@ export default function FCFSDisk() {
           <h3>Urutan layanan</h3>
           <div className="chips">
             {res.path.map((p, i) => i > 0 && p.req && (
-              <span key={i} className={`chip ${i <= reached ? 'done' : ''}`}>{i <= reached ? '✓ ' : ''}{p.cyl}</span>
+              <span key={i} className={`chip ${i <= reached ? 'done' : ''}`}>{i <= reached && <Icon name="check" size={12} />}{p.cyl}</span>
             ))}
           </div>
         </>
