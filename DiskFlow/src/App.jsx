@@ -7,11 +7,13 @@ import SSTFDisk from './pages/SSTF/SSTFDisk.jsx'
 import SCANGraph from './pages/SCAN/scangraph.jsx'
 import SCANDisk from './pages/SCAN/SCANDisk.jsx'
 import ChatBot from './share/ChatBot.jsx'
+import Backdrop from './share/Backdrop.jsx'
 import { MascotIcon } from './share/Mascot.jsx'
 
 export default function App() {
   return (
     <>
+      <Backdrop />
       <nav className="nav">
         <b className="brand"><MascotIcon size={34} /> DiskFlow</b>
         <NavLink to="/" end>Beranda</NavLink>

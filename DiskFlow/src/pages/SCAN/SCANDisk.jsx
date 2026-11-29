@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Icon from '../../share/Icon.jsx'
 import DiskView from '../../share/DiskView.jsx'
 import InputForm from '../../share/InputForm.jsx'
 import ModeTabs from '../../share/ModeTabs.jsx'
@@ -89,9 +90,9 @@ export default function SCANDisk() {
       <p className="lead">Head menyapu seperti lift: terus ke satu arah sampai ujung disk (garis biru putus-putus), lalu berbalik dan melayani request yang tertinggal.</p>
       <InputForm form={form} setForm={setForm} useDir={true} />
       <div className="controls">
-        <button className="primary" onClick={run}>▶ Jalankan</button>
-        <button disabled={!res} onClick={toggle}>{playing ? '⏸ Jeda' : '⏯ Putar'}</button>
-        <button disabled={!res} onClick={replay}>↺ Ulangi</button>
+        <button className="primary" onClick={run}><Icon name="play" /> Jalankan</button>
+        <button disabled={!res} onClick={toggle}>{playing ? <><Icon name="pause" /> Jeda</> : <><Icon name="play" /> Putar</>}</button>
+        <button disabled={!res} onClick={replay}><Icon name="replay" /> Ulangi</button>
         <label className="speed">Kecepatan: {speed}
           <input type="range" min="1" max="10" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
         </label>
@@ -117,7 +118,7 @@ export default function SCANDisk() {
           <h3>Urutan layanan</h3>
           <div className="chips">
             {res.path.map((p, i) => i > 0 && p.req && (
-              <span key={i} className={`chip ${i <= reached ? 'done' : ''}`}>{i <= reached ? '✓ ' : ''}{p.cyl}</span>
+              <span key={i} className={`chip ${i <= reached ? 'done' : ''}`}>{i <= reached && <Icon name="check" size={12} />}{p.cyl}</span>
             ))}
           </div>
         </>
