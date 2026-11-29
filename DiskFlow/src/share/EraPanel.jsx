@@ -32,7 +32,7 @@ export function EraInfo({ era }) {
           <b>Penjadwalan disk di sistem operasi zaman sekarang</b>
           <div className="os-tabs">
             {OS_INFO.map((o) => (
-              <button key={o.id} className={o.id === os ? 'on' : ''} onClick={() => setOs(o.id)}>{o.icon} {o.name}</button>
+              <button key={o.id} className={o.id === os ? 'on' : ''} onClick={() => setOs(o.id)}>{o.name}</button>
             ))}
           </div>
           <ul>{info.points.map((p) => <li key={p}>{p}</li>)}</ul>

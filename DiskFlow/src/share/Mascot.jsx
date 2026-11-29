@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 
 const LINES = [
-  'Halo! Aku Diska 🌸 Yuk belajar penjadwalan disk bareng!',
-  'FCFS itu kayak antre di kantin: yang datang duluan dilayani duluan!',
-  'SSTF selalu pilih yang paling dekat. Cepat sih, tapi hati-hati starvation ya~',
-  'SCAN mirip lift: naik sampai ujung dulu, baru turun lagi!',
-  'Total head movement = jumlah jarak yang ditempuh head disk.',
-  'Klik aku lagi dong! 💕',
+  'Hai! Aku Diska 🌸 Pilih algoritmanya di bawah buat memulai.',
+  'Di FCFS, yang masuk antrean duluan bakal langsung dikerjain.',
+  'SSTF emang cepet karena milih jarak terdekat, tapi rawan starvation.',
+  'Kalau SCAN, head-nya jalan satu arah sampai ujung dulu baru muter balik.',
+  'Total head movement itu total jarak geser head-nya dari awal sampai kelar.',
+  'Eh, beneran diklik dong 💕',
 ]
 
 // Ikon kecil untuk navbar dan tombol chat

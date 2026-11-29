@@ -19,15 +19,15 @@ export const ERAS = [
 ]
 
 export const OS_INFO = [
-  { id: 'linux', name: 'Linux', icon: '🐧', points: [
+  { id: 'linux', name: 'Linux', points: [
     'Pilihan scheduler: none, mq-deadline, kyber, dan bfq. Bisa diganti per perangkat lewat /sys/block/<perangkat>/queue/scheduler.',
     'HDD: umumnya mq-deadline, yang mengurutkan request berdasarkan nomor blok (LBA) naik, mirip SCAN, ditambah batas waktu supaya tidak terjadi starvation. bfq cocok untuk desktop yang harus tetap responsif.',
     'SSD/NVMe: biasanya none, karena tidak ada seek yang perlu dioptimalkan.'] },
-  { id: 'windows', name: 'Windows', icon: '🪟', points: [
+  { id: 'windows', name: 'Windows', points: [
     'Pengguna tidak bisa memilih scheduler. Antrian dikelola driver penyimpanan, dan algoritma detailnya tidak dipublikasikan.',
     'Proses bisa memberi prioritas I/O (misalnya mode background). Ada juga Optimize Drives: defrag untuk HDD dan TRIM untuk SSD.',
     'Drive HDD tetap menyusun ulang antrian sendiri lewat NCQ.'] },
-  { id: 'macos', name: 'macOS', icon: '🍎', points: [
+  { id: 'macos', name: 'macOS', points: [
     'Mac modern hampir semuanya memakai SSD dengan APFS, sehingga urutan seek nyaris tidak berpengaruh.',
     'Apple tidak mendokumentasikan scheduler tingkat blok. Yang tersedia hanya pengaturan prioritas atau throttle I/O per proses.',
     'Mac lama dengan Fusion Drive menggabungkan SSD kecil dan HDD, lalu memindahkan data yang sering dipakai ke SSD secara otomatis.'] },
