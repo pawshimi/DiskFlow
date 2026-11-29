@@ -3,25 +3,22 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
 const R = 3, R_IN = 0.9, COL_X = R + 1.5
-// f = 0 -> tepi luar (silinder 0), f = 1 -> dekat poros (silinder max)
 const rad = (f) => R - 0.2 - f * (R - 0.2 - R_IN)
 
-// Disk 3D: 3 piringan + spindle + arm assembly. Bisa digeser (putar kamera) dan di-zoom.
-// Piringan berputar saat spinning=true; arm/head mengikuti posisi silinder (pos).
+
 export default function DiskScene3D({ path, max, pos, reached, spinning, rpm = 7200, platters = 3 }) {
   const mountRef = useRef(null)
   const api = useRef({})
   const live = useRef({})
   live.current = { pos, reached, spinning, rpm, max }
 
-  // Bangun scene sekali
-  useEffect(() => {
+   useEffect(() => {
     const el = mountRef.current
     const gap = platters === 1 ? 0 : Math.min(1.1, 3.4 / (platters - 1))
     const ys = Array.from({ length: platters }, (_, i) => (i - (platters - 1) / 2) * gap)
     let renderer
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true })
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
     } catch {
       el.textContent = 'Browser kamu tidak mendukung WebGL. Gunakan tampilan 2D.'
       return
@@ -30,7 +27,6 @@ export default function DiskScene3D({ path, max, pos, reached, spinning, rpm = 7
     el.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color(0xeef2f6)
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
     camera.position.set(6.5, 5, 8)
     const controls = new OrbitControls(camera, renderer.domElement)
@@ -45,7 +41,6 @@ export default function DiskScene3D({ path, max, pos, reached, spinning, rpm = 7
     sun.position.set(5, 9, 6)
     scene.add(sun)
 
-    // Bagian yang berputar: piringan, track, sektor, spindle, request
     const rotor = new THREE.Group()
     scene.add(rotor)
     const platterMat = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.5, roughness: 0.4 })
@@ -67,7 +62,7 @@ export default function DiskScene3D({ path, max, pos, reached, spinning, rpm = 7
         ring.position.y = y + 0.045
         rotor.add(ring)
       }
-      // juring "sector" supaya putaran piringan terlihat jelas
+    
       const sector = new THREE.Mesh(new THREE.RingGeometry(R_IN, R - 0.05, 48, 1, 0, 0.5), sectorMat)
       sector.rotation.x = -Math.PI / 2
       sector.position.y = y + 0.046
@@ -77,8 +72,7 @@ export default function DiskScene3D({ path, max, pos, reached, spinning, rpm = 7
       new THREE.MeshStandardMaterial({ color: 0x1e88e5 }))
     rotor.add(spindle)
 
-    // Arm assembly (tidak berputar): kolom biru + 3 arm + 3 read-write head
-    const column = new THREE.Mesh(new THREE.BoxGeometry(0.4, (platters - 1) * gap + 1.4, 0.6),
+      const column = new THREE.Mesh(new THREE.BoxGeometry(0.4, (platters - 1) * gap + 1.4, 0.6),
       new THREE.MeshStandardMaterial({ color: 0x1e88e5 }))
     column.position.set(COL_X, 0, 0)
     scene.add(column)
