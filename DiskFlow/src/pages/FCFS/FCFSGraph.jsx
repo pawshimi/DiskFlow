@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Icon from '../../share/Icon.jsx'
 import DiskChart from '../../share/DiskChart.jsx'
 import StepTable from '../../share/StepTable.jsx'
 import InputForm from '../../share/InputForm.jsx'
@@ -44,12 +45,12 @@ export default function FCFSGraph() {
 
       <InputForm form={form} setForm={setForm} useDir={false} />
       <div className="controls">
-        <button className="primary" onClick={run}>▶ Jalankan</button>
-        <button disabled={!res} onClick={() => { setPlaying(false); setStep(1) }}>⏮ Awal</button>
-        <button disabled={!res} onClick={() => { setPlaying(false); setStep((s) => Math.max(1, s - 1)) }}>◀ Mundur</button>
-        <button disabled={!res} onClick={() => { setPlaying(false); setStep((s) => Math.min(last, s + 1)) }}>Maju ▶</button>
+        <button className="primary" onClick={run}><Icon name="play" /> Jalankan</button>
+        <button disabled={!res} onClick={() => { setPlaying(false); setStep(1) }}><Icon name="first" /> Awal</button>
+        <button disabled={!res} onClick={() => { setPlaying(false); setStep((s) => Math.max(1, s - 1)) }}><Icon name="prev" /> Mundur</button>
+        <button disabled={!res} onClick={() => { setPlaying(false); setStep((s) => Math.min(last, s + 1)) }}>Maju <Icon name="next" /></button>
         <button disabled={!res} onClick={() => { if (step >= last) setStep(1); setPlaying((p) => !p) }}>
-          {playing ? '⏸ Jeda' : '⏯ Putar'}
+          {playing ? <><Icon name="pause" /> Jeda</> : <><Icon name="play" /> Putar</>}
         </button>
       </div>
       {error && <p className="error">{error}</p>}
