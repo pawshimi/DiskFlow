@@ -1,5 +1,5 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
-import Home from './pages/Home/Home.jsx'
+import Home from './pages/home/home.jsx'
 import FCFSGraph from './pages/FCFS/FCFSGraph.jsx'
 import FCFSDisk from './pages/FCFS/FCFSDisk.jsx'
 import SSTFGraph from './pages/SSTF/SSTFGraph.jsx'
