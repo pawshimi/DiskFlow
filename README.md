@@ -34,5 +34,5 @@ https://www.figma.com/design/cXsWPikCb797AOvDwwCitk/DiskFlow?node-id=0-1&t=Br3wn
 6. Muhammad Nibras Zahran Irawan - 257006111167
 
 ## Dokumentasi
-* **Dokumentasi awal:** [Lihat folder dokumentasi awal](https://github.com/pawshimi/DiskFlow/tree/main/docs/Dokumentasi-awal)
-* **Dokumentasi revisi pertama:** [Lihat folder dokumentasi revisi pertama](https://github.com/pawshimi/DiskFlow/tree/main/docs/Dokumentasi-revisi-pertama)
+* **Dokumentasi awal:** [Lihat folder dokumentasi awal](https://github.com/pawshimi/DiskFlow/tree/main/DiskFlow/docs/Dokumentasi-awal)
+* **Dokumentasi revisi pertama:** [Lihat folder dokumentasi revisi pertama](https://github.com/pawshimi/DiskFlow/tree/main/DiskFlow/docs/Dokumentasi-revisi-pertama)
