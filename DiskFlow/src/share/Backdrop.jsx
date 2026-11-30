@@ -1,4 +1,4 @@
-// Latar dekoratif: blob warna lembut + bentuk geometris. Pelan dan transparan supaya tidak mengganggu.
+// Latar dekoratif: blob warna lembut + bentuk geometris + cakram 3D melayang.
 export default function Backdrop() {
   const sparkle = 'M12 2c.7 4.9 2.3 8.3 7.5 10-5.2 1.7-6.8 5.1-7.5 10-.7-4.9-2.3-8.3-7.5-10C9.7 10.3 11.3 6.9 12 2z'
   return (
@@ -17,6 +17,18 @@ export default function Backdrop() {
         <circle cx="50" cy="50" r="46" fill="#fff" fillOpacity=".35" stroke="#f0b9cd" strokeWidth="1.5" />
         {[36, 28, 20].map((r) => <circle key={r} cx="50" cy="50" r={r} fill="none" stroke="#f0b9cd" strokeWidth=".8" />)}
         <circle cx="50" cy="50" r="8" fill="#f0b9cd" /><path d="M50 50L90 38" stroke="#f0b9cd" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+      <svg className="shape disc-float d1" viewBox="0 0 120 72">
+        <ellipse cx="60" cy="40" rx="52" ry="22" fill="#e8e2ea" opacity=".75" />
+        <ellipse cx="60" cy="34" rx="52" ry="22" fill="#fff" stroke="#d9cfd9" strokeWidth="2" />
+        <ellipse cx="60" cy="34" rx="34" ry="14" fill="none" stroke="#e5dce5" strokeWidth="1.5" />
+        <ellipse cx="60" cy="34" rx="14" ry="6" fill="#e9dff0" stroke="#cfc5d8" strokeWidth="1.5" />
+      </svg>
+      <svg className="shape disc-float d2" viewBox="0 0 120 72">
+        <ellipse cx="60" cy="40" rx="52" ry="22" fill="#e8e2ea" opacity=".75" />
+        <ellipse cx="60" cy="34" rx="52" ry="22" fill="#fff" stroke="#d9cfd9" strokeWidth="2" />
+        <ellipse cx="60" cy="34" rx="34" ry="14" fill="none" stroke="#e5dce5" strokeWidth="1.5" />
+        <ellipse cx="60" cy="34" rx="14" ry="6" fill="#f7dde8" stroke="#e4bfd0" strokeWidth="1.5" />
       </svg>
     </div>
   )
