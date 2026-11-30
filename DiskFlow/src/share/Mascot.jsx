@@ -12,14 +12,14 @@ const LINES = [
 // Ikon kecil untuk navbar dan tombol chat
 export function MascotIcon({ size = 36 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="30" fill="#f29ab8" />
-      <ellipse cx="32" cy="37" rx="20" ry="19" fill="#ffe8da" />
-      <path d="M12 34 C10 14 26 6 34 6 C48 6 56 18 52 34 C46 24 40 20 32 19 C24 22 18 28 12 34Z" fill="#f7a8c4" />
-      <circle cx="24" cy="38" r="4.2" fill="#6cc4d8" /><circle cx="40" cy="38" r="4.2" fill="#6cc4d8" />
-      <circle cx="23" cy="36.5" r="1.4" fill="#fff" /><circle cx="39" cy="36.5" r="1.4" fill="#fff" />
-      <path d="M28 47 Q32 51 36 47" stroke="#c46a85" strokeWidth="2" fill="none" strokeLinecap="round" />
-    </svg>
+    <img
+      src={`${import.meta.env.BASE_URL}images/hero-mascot.png`}
+      alt="Logo DiskFlow"
+      width={size}
+      height={size}
+      style={{ objectFit: 'contain', display: 'block' }}
+      draggable="false"
+    />
   )
 }
 
