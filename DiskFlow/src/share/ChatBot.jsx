@@ -1,4 +1,4 @@
-﻿import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || '';
 const GEMINI_MODEL = 'gemini-3-flash-preview';
@@ -12,7 +12,7 @@ export default function ChatBot() {
   const [messages, setMessages] = useState([
     {
       sender: 'bot',
-      text: 'Halo, aku Diska! Tanyakan apa saja soal penjadwalan disk (FCFS, SSTF, SCAN) ðŸŒ¸',
+      text: 'Halo, aku Diska! Tanyakan apa saja soal penjadwalan disk (FCFS, SSTF, SCAN) 🌸',
     },
   ]);
   const bottomRef = useRef(null);
@@ -71,7 +71,7 @@ export default function ChatBot() {
         ...prev,
         {
           sender: 'bot',
-          text: 'âš ï¸ Gagal terhubung ke AI. Pastikan VITE_GEMINI_API_KEY sudah diatur dengan benar.',
+          text: '⚠️ Gagal terhubung ke AI. Pastikan VITE_GEMINI_API_KEY sudah diatur dengan benar.',
         },
       ]);
     } finally {
@@ -122,7 +122,7 @@ export default function ChatBot() {
                 fontWeight: 800,
               }}
             >
-              âœ•
+              ✕
             </button>
           </div>
 
@@ -168,7 +168,7 @@ export default function ChatBot() {
                   border: '1.5px solid #FBCFE0',
                 }}
               >
-                Diska sedang mengetik... ðŸŒ¸
+                Diska sedang mengetik... 🌸
               </div>
             )}
             <div ref={bottomRef} />
@@ -236,7 +236,7 @@ export default function ChatBot() {
         }}
         title="Chat dengan Diska"
       >
-        ðŸ’¬
+        💬
       </button>
     </div>
   );
