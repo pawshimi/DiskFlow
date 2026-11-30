@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from 'react';
+﻿import { useState, useRef, useEffect } from 'react';
 
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || '';
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODEL = 'gemini-3-flash-preview';
 
 const SYSTEM_PROMPT = `Kamu adalah Diska, asisten virtual ramah dan cerdas untuk aplikasi DiskFlow (simulator algoritma penjadwalan disk: FCFS, SSTF, dan SCAN). Jawab pertanyaan pengguna seputar konsep sistem operasi, cara kerja algoritma penjadwalan disk, perhitungan total head movement, serta penggunaan simulator DiskFlow secara jelas, ringkas, dan mudah dipahami dalam Bahasa Indonesia.`;
 
@@ -12,7 +12,7 @@ export default function ChatBot() {
   const [messages, setMessages] = useState([
     {
       sender: 'bot',
-      text: 'Halo, aku Diska! Tanyakan apa saja soal penjadwalan disk (FCFS, SSTF, SCAN) 🌸',
+      text: 'Halo, aku Diska! Tanyakan apa saja soal penjadwalan disk (FCFS, SSTF, SCAN) ðŸŒ¸',
     },
   ]);
   const bottomRef = useRef(null);
@@ -71,7 +71,7 @@ export default function ChatBot() {
         ...prev,
         {
           sender: 'bot',
-          text: '⚠️ Gagal terhubung ke AI. Pastikan VITE_GEMINI_API_KEY sudah diatur dengan benar.',
+          text: 'âš ï¸ Gagal terhubung ke AI. Pastikan VITE_GEMINI_API_KEY sudah diatur dengan benar.',
         },
       ]);
     } finally {
@@ -122,7 +122,7 @@ export default function ChatBot() {
                 fontWeight: 800,
               }}
             >
-              ✕
+              âœ•
             </button>
           </div>
 
@@ -168,7 +168,7 @@ export default function ChatBot() {
                   border: '1.5px solid #FBCFE0',
                 }}
               >
-                Diska sedang mengetik... 🌸
+                Diska sedang mengetik... ðŸŒ¸
               </div>
             )}
             <div ref={bottomRef} />
@@ -236,7 +236,7 @@ export default function ChatBot() {
         }}
         title="Chat dengan Diska"
       >
-        💬
+        ðŸ’¬
       </button>
     </div>
   );
