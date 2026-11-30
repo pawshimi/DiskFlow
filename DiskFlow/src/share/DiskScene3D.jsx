@@ -24,6 +24,9 @@ export default function DiskScene3D({ path, max, pos, reached, spinning, rpm = 7
       return
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.15
+    renderer.outputColorSpace = THREE.SRGBColorSpace
     el.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
@@ -32,32 +35,115 @@ export default function DiskScene3D({ path, max, pos, reached, spinning, rpm = 7
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.target.set(1, 0, 0)
     controls.enableDamping = true
+    controls.dampingFactor = 0.08
     controls.minDistance = 5
     controls.maxDistance = 20
     controls.update()
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.75))
-    const sun = new THREE.DirectionalLight(0xffffff, 1.1)
-    sun.position.set(5, 9, 6)
-    scene.add(sun)
+    // Lighting: realistic 3-point + environment hint
+    const ambientLight = new THREE.AmbientLight(0xfff5ee, 0.42)
+    scene.add(ambientLight)
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.6)
+    keyLight.position.set(5, 12, 7)
+    keyLight.castShadow = false
+    scene.add(keyLight)
+
+    const fillLight = new THREE.DirectionalLight(0xcce0ff, 0.5)
+    fillLight.position.set(-6, 4, -3)
+    scene.add(fillLight)
+
+    const rimLight = new THREE.DirectionalLight(0xffeedd, 0.4)
+    rimLight.position.set(0, 2, -10)
+    scene.add(rimLight)
+
+    // Subtle hemisphere for ambient sky/ground bounce
+    const hemi = new THREE.HemisphereLight(0xddeeff, 0x444422, 0.3)
+    scene.add(hemi)
 
     const rotor = new THREE.Group()
     scene.add(rotor)
-    const platterMat = new THREE.MeshStandardMaterial({ color: 0xcfd8dc, metalness: 0.5, roughness: 0.4 })
-    const hubMat = new THREE.MeshStandardMaterial({ color: 0x78909c })
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0x90a4ae, side: THREE.DoubleSide })
-    const sectorMat = new THREE.MeshBasicMaterial({ color: 0x81d4fa, side: THREE.DoubleSide })
+
+    // --- Realistic platter: polished chrome mirror ---
+    const platterMat = new THREE.MeshStandardMaterial({
+      color: 0xd8dfe3,
+      metalness: 0.95,
+      roughness: 0.08,
+      envMapIntensity: 1.4,
+    })
+    // Generate a simple cube environment map for reflections
+    const envScene = new THREE.Scene()
+    envScene.background = new THREE.Color(0xc8d4dc)
+    // Top = lighter, bottom = darker
+    const cubeTarget = new THREE.WebGLCubeRenderTarget(128)
+    const cubeCamera = new THREE.CubeCamera(0.1, 100, cubeTarget)
+    envScene.add(new THREE.Mesh(
+      new THREE.SphereGeometry(40, 16, 16),
+      new THREE.MeshBasicMaterial({
+        color: 0xd0dce4,
+        side: THREE.BackSide,
+      })
+    ))
+    cubeCamera.update(renderer, envScene)
+    platterMat.envMap = cubeTarget.texture
+
+    // Hub: brushed dark steel
+    const hubMat = new THREE.MeshStandardMaterial({
+      color: 0x50606a,
+      metalness: 0.88,
+      roughness: 0.28,
+    })
+    hubMat.envMap = cubeTarget.texture
+
+    // Track rings: subtle grooves etched into platter
+    const ringMat = new THREE.MeshStandardMaterial({
+      color: 0xb8c4cc,
+      metalness: 0.8,
+      roughness: 0.14,
+      transparent: true,
+      opacity: 0.42,
+      side: THREE.DoubleSide,
+    })
+
+    // Active sector: glass-like blue highlight
+    const sectorMat = new THREE.MeshStandardMaterial({
+      color: 0x64b5f6,
+      metalness: 0.3,
+      roughness: 0.15,
+      transparent: true,
+      opacity: 0.55,
+      side: THREE.DoubleSide,
+    })
 
     ys.forEach((y) => {
-      const platter = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.08, 72), platterMat)
+      const platter = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.08, 96), platterMat)
       platter.position.y = y
       rotor.add(platter)
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(R_IN - 0.15, R_IN - 0.15, 0.1, 40), hubMat)
+
+      // Edge bevel ring
+      const bevel = new THREE.Mesh(
+        new THREE.TorusGeometry(R, 0.025, 8, 96),
+        new THREE.MeshStandardMaterial({ color: 0x9eaab2, metalness: 0.9, roughness: 0.12 })
+      )
+      bevel.rotation.x = Math.PI / 2
+      bevel.position.y = y + 0.04
+      rotor.add(bevel)
+
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(R_IN - 0.15, R_IN - 0.15, 0.12, 48), hubMat)
       hub.position.y = y
       rotor.add(hub)
+
+      // Hub cap highlight
+      const hubCap = new THREE.Mesh(
+        new THREE.CylinderGeometry(R_IN - 0.3, R_IN - 0.3, 0.13, 48),
+        new THREE.MeshStandardMaterial({ color: 0x38505e, metalness: 0.92, roughness: 0.1 })
+      )
+      hubCap.position.y = y
+      rotor.add(hubCap)
+
       for (let t = 0; t <= 10; t++) {
         const r = rad(t / 10)
-        const ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.01, r + 0.01, 96), ringMat)
+        const ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.008, r + 0.008, 96), ringMat)
         ring.rotation.x = -Math.PI / 2
         ring.position.y = y + 0.045
         rotor.add(ring)
@@ -68,16 +154,38 @@ export default function DiskScene3D({ path, max, pos, reached, spinning, rpm = 7
       sector.position.y = y + 0.046
       rotor.add(sector)
     })
-    const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, (platters - 1) * gap + 1.6, 24),
-      new THREE.MeshStandardMaterial({ color: 0x1e88e5 }))
+
+    // Spindle: dark polished steel
+    const spindle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.18, (platters - 1) * gap + 1.6, 32),
+      new THREE.MeshStandardMaterial({ color: 0x263238, metalness: 0.92, roughness: 0.12 })
+    )
     rotor.add(spindle)
 
-      const column = new THREE.Mesh(new THREE.BoxGeometry(0.4, (platters - 1) * gap + 1.4, 0.6),
-      new THREE.MeshStandardMaterial({ color: 0x1e88e5 }))
+    // Arm column: brushed aluminum
+    const column = new THREE.Mesh(
+      new THREE.BoxGeometry(0.42, (platters - 1) * gap + 1.4, 0.62),
+      new THREE.MeshStandardMaterial({ color: 0x37474f, metalness: 0.75, roughness: 0.22 })
+    )
     column.position.set(COL_X, 0, 0)
     scene.add(column)
-    const armMat = new THREE.MeshStandardMaterial({ color: 0x546e7a })
-    const headMat = new THREE.MeshStandardMaterial({ color: 0xe67e22, emissive: 0x7a3d00 })
+
+    // Arm: sleek steel
+    const armMat = new THREE.MeshStandardMaterial({
+      color: 0x546e7a,
+      metalness: 0.82,
+      roughness: 0.18,
+    })
+
+    // Read/write head: amber glow
+    const headMat = new THREE.MeshStandardMaterial({
+      color: 0xf4951b,
+      metalness: 0.65,
+      roughness: 0.22,
+      emissive: 0x9f5a00,
+      emissiveIntensity: 0.45,
+    })
+
     const arms = ys.map((y) => {
       const arm = new THREE.Mesh(new THREE.BoxGeometry(1, 0.06, 0.14), armMat)
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.1, 0.2), headMat)
@@ -118,8 +226,9 @@ export default function DiskScene3D({ path, max, pos, reached, spinning, rpm = 7
         const done = m.i <= s.reached
         if (done !== m.done) {
           m.done = done
-          m.box.material.color.set(done ? 0x27ae60 : 0xe74c3c)
-          m.box.material.emissive.set(done ? 0x0b3d1d : 0x551100)
+          m.box.material.color.set(done ? 0x2ecc71 : 0xef5350)
+          m.box.material.emissive.set(done ? 0x0d4f26 : 0x661111)
+          m.box.material.emissiveIntensity = done ? 0.5 : 0.65
         }
       })
       controls.update()
@@ -131,6 +240,7 @@ export default function DiskScene3D({ path, max, pos, reached, spinning, rpm = 7
       cancelAnimationFrame(raf)
       ro.disconnect()
       controls.dispose()
+      cubeTarget.dispose()
       scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose() })
       renderer.dispose()
       if (renderer.domElement.parentNode === el) el.removeChild(renderer.domElement)
@@ -149,15 +259,23 @@ export default function DiskScene3D({ path, max, pos, reached, spinning, rpm = 7
       const a = (i * 137.5 * Math.PI) / 180
       const r = rad(p.cyl / max)
       const x = r * Math.cos(a), z = r * Math.sin(a)
-      const box = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 0.16),
-        new THREE.MeshStandardMaterial({ color: 0xe74c3c, emissive: 0x551100 }))
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(0.34, 0.1, 0.17),
+        new THREE.MeshStandardMaterial({
+          color: 0xef5350,
+          metalness: 0.4,
+          roughness: 0.35,
+          emissive: 0x661111,
+          emissiveIntensity: 0.65,
+        })
+      )
       box.position.set(x, api.current.top + 0.08, z)
       box.rotation.y = -a
       group.add(box)
       // garis putus-putus vertikal = satu silinder menembus semua piringan
       const line = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, api.current.top, z), new THREE.Vector3(x, api.current.bottom, z)]),
-        new THREE.LineDashedMaterial({ color: 0x607d8b, dashSize: 0.1, gapSize: 0.08 }))
+        new THREE.LineDashedMaterial({ color: 0x78909c, dashSize: 0.1, gapSize: 0.08, linewidth: 1 }))
       line.computeLineDistances()
       group.add(line)
       markers.push({ box, i, done: false })
@@ -176,13 +294,13 @@ export default function DiskScene3D({ path, max, pos, reached, spinning, rpm = 7
       <div className="scene3d-hud">Head di silinder {Math.round(pos)}</div>
       <div className="scene3d-hint">Geser = putar kamera · scroll = zoom</div>
       <div className="legend">
-        <span><i style={{ background: '#cfd8dc' }} />Platter</span>
-        <span><i style={{ background: '#1e88e5' }} />Spindle &amp; arm assembly</span>
+        <span><i style={{ background: '#d8dfe3' }} />Platter</span>
+        <span><i style={{ background: '#263238' }} />Spindle</span>
         <span><i style={{ background: '#546e7a' }} />Arm</span>
-        <span><i style={{ background: '#e67e22' }} />Read-write head</span>
-        <span><i style={{ background: '#81d4fa' }} />Sector</span>
-        <span><i style={{ background: '#e74c3c' }} />Request</span>
-        <span><i style={{ background: '#27ae60' }} />Terlayani</span>
+        <span><i style={{ background: '#f4951b' }} />Read-write head</span>
+        <span><i style={{ background: '#64b5f6' }} />Sector</span>
+        <span><i style={{ background: '#ef5350' }} />Request</span>
+        <span><i style={{ background: '#2ecc71' }} />Terlayani</span>
       </div>
     </div>
   )
