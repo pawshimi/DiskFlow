@@ -8,18 +8,27 @@ const SYSTEM_PROMPT = `Kamu adalah Diska, asisten virtual ramah dan cerdas untuk
 function formatMessage(text) {
   return text.split('\n').map((line, lineIdx) => {
     const cleanLine = line.replace(/^\s*[\*\-]\s+/, '• ');
-    const parts = cleanLine.split(/(\*\*[^*]+\*\*)/g);
+    const parts = cleanLine.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+
     return (
       <div key={lineIdx} style={{ minHeight: cleanLine === '' ? '0.6em' : 'auto' }}>
-        {parts.map((part, partIdx) =>
-          part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
-            <strong key={partIdx} style={{ fontWeight: 800 }}>
-              {part.slice(2, -2)}
-            </strong>
-          ) : (
-            <span key={partIdx}>{part}</span>
-          )
-        )}
+        {parts.map((part, partIdx) => {
+          if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+            return (
+              <strong key={partIdx} style={{ fontWeight: 800 }}>
+                {part.slice(2, -2)}
+              </strong>
+            );
+          }
+          if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+            return (
+              <em key={partIdx} style={{ fontStyle: 'italic' }}>
+                {part.slice(1, -1)}
+              </em>
+            );
+          }
+          return <span key={partIdx}>{part}</span>;
+        })}
       </div>
     );
   });
@@ -36,6 +45,48 @@ export default function ChatBot() {
     },
   ]);
   const bottomRef = useRef(null);
+
+  const [chatSize, setChatSize] = useState({ width: 340, height: 440 });
+  const resizeState = useRef(null);
+
+  useEffect(() => {
+    const onMove = (e) => {
+      if (!resizeState.current) return;
+      const { startX, startY, startW, startH } = resizeState.current;
+      const maxW = Math.min(720, window.innerWidth - 48);
+      const maxH = Math.min(760, window.innerHeight - 120);
+      const newW = Math.min(maxW, Math.max(300, startW + (startX - e.clientX)));
+      const newH = Math.min(maxH, Math.max(360, startH + (startY - e.clientY)));
+      setChatSize({ width: newW, height: newH });
+    };
+
+    const onUp = () => {
+      if (resizeState.current) {
+        resizeState.current = null;
+        document.body.style.userSelect = '';
+        document.body.style.cursor = '';
+      }
+    };
+
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+  }, []);
+
+  const handleStartResize = (e) => {
+    e.preventDefault();
+    resizeState.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      startW: chatSize.width,
+      startH: chatSize.height,
+    };
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'nwse-resize';
+  };
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -100,12 +151,13 @@ export default function ChatBot() {
   };
 
   return (
-    <div style={{ position: 'fixed', bottom: 22, right: 22, zIndex: 9999 }}>
+    <div style={{ position: 'fixed', bottom: 22, right: 22, zIndex: 9999, display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
       {open && (
         <div
           style={{
-            width: 340,
-            height: 440,
+            position: 'relative',
+            width: chatSize.width,
+            height: chatSize.height,
             marginBottom: 12,
             background: '#FFF8F0',
             borderRadius: 24,
@@ -117,6 +169,28 @@ export default function ChatBot() {
             fontFamily: 'Nunito, sans-serif',
           }}
         >
+          {/* Handle resize pojok kiri atas */}
+          <div
+            onMouseDown={handleStartResize}
+            title="Tarik untuk mengubah ukuran"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: 24,
+              height: 24,
+              cursor: 'nwse-resize',
+              zIndex: 20,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'rgba(255, 255, 255, 0.85)',
+              fontSize: 12,
+            }}
+          >
+            ↖
+          </div>
+
           <div
             style={{
               padding: '14px 18px',
@@ -130,7 +204,7 @@ export default function ChatBot() {
               alignItems: 'center',
             }}
           >
-            <span>Asisten DiskFlow</span>
+            <span style={{ marginLeft: 6 }}>Asisten DiskFlow</span>
             <button
               onClick={() => setOpen(false)}
               style={{
@@ -168,7 +242,7 @@ export default function ChatBot() {
                   lineHeight: 1.45,
                   background: msg.sender === 'user' ? '#63B382' : '#FFF',
                   color: msg.sender === 'user' ? 'white' : '#4A3B40',
-                  // ...style lainnya
+                  border: msg.sender === 'user' ? 'none' : '1.5px solid #FBCFE0',
                 }}
               >
                 {msg.sender !== 'user' ? formatMessage(msg.text) : msg.text}
