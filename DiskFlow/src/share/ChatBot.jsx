@@ -3,10 +3,48 @@ import { useState, useRef, useEffect } from 'react';
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || '';
 const GEMINI_MODEL = 'gemini-3-flash-preview';
 
-const SYSTEM_PROMPT = `Kamu adalah Diska, asisten virtual ramah dan cerdas untuk aplikasi DiskFlow (simulator algoritma penjadwalan disk: FCFS, SSTF, dan SCAN). Jawab pertanyaan pengguna seputar konsep sistem operasi, cara kerja algoritma penjadwalan disk, perhitungan total head movement, serta penggunaan simulator DiskFlow secara jelas, ringkas, dan mudah dipahami dalam Bahasa Indonesia.`;
+const SYSTEM_PROMPT = `Kamu adalah Diska, asisten virtual ramah dan cerdas untuk aplikasi DiskFlow (simulator algoritma penjadwalan disk: FCFS, SSTF, dan SCAN). Jawab pertanyaan pengguna seputar konsep sistem operasi, cara kerja algoritma penjadwalan disk, perhitungan total head movement, serta penggunaan simulator DiskFlow secara jelas, ringkas, dan mudah dipahami dalam Bahasa Indonesia.
+
+ATURAN FORMAT JAWABAN (WAJIB DIPATUHI):
+1. JANGAN PERNAH menggunakan format LaTeX atau tanda dolar ($...$, \\rightarrow, \\times, dll.). Gunakan simbol matematika biasa seperti →, ←, ×, ÷, ≤, ≥, |x - y|.
+2. JANGAN menggunakan heading pagar (#, ##, ###). Gunakan teks tebal (**Judul**) untuk subjudul.`;
 
 function formatMessage(text) {
-  return text.split('\n').map((line, lineIdx) => {
+  // 1. Bersihkan simbol LaTeX umum menjadi simbol Unicode biasa
+  let normalized = text
+    .replace(/\$\s*\\(rightarrow|to)\s*\$/g, '→')
+    .replace(/\$\s*\\(leftarrow|gets)\s*\$/g, '←')
+    .replace(/\$\s*\\leftrightarrow\s*\$/g, '↔')
+    .replace(/\\(rightarrow|to)\b/g, '→')
+    .replace(/\\(leftarrow|gets)\b/g, '←')
+    .replace(/\\leftrightarrow\b/g, '↔')
+    .replace(/\\times\b/g, '×')
+    .replace(/\\div\b/g, '÷')
+    .replace(/\\leq?\b/g, '≤')
+    .replace(/\\geq?\b/g, '≥')
+    .replace(/\\approx\b/g, '≈')
+    .replace(/\$([^$\n]+)\$/g, '$1');
+
+  return normalized.split('\n').map((line, lineIdx) => {
+    // 2. Ubah heading ### Judul menjadi judul bold tanpa pagar
+    const headingMatch = line.match(/^\s*#{1,6}\s+(.*)$/);
+    if (headingMatch) {
+      return (
+        <div
+          key={lineIdx}
+          style={{
+            fontWeight: 800,
+            fontSize: '0.98rem',
+            marginTop: lineIdx === 0 ? 0 : 6,
+            marginBottom: 2,
+          }}
+        >
+          {headingMatch[1].replace(/\*\*/g, '')}
+        </div>
+      );
+    }
+
+    // 3. Ubah bullet * atau - menjadi •
     const cleanLine = line.replace(/^\s*[\*\-]\s+/, '• ');
     const parts = cleanLine.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
 
