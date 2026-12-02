@@ -289,3 +289,18 @@ body { background: #fff8f5 radial-gradient(#f9d8e6 1.4px, transparent 1.4px) 0 0
   .sticker-think-wrap, .sticker-happy { display: none; }
   .sticker-peek { right: 16px; width: 130px; }
 }
+
+/* ===== Tombol Musik di navbar ===== */
+.nav .music { margin-left: auto; margin-right: 4px; display: flex; align-items: center; }
+
+.nav .music__btn {
+  width: 42px; height: 42px; padding: 0;
+  border: 2px solid #fff; border-radius: 50%;
+  background: var(--pink);
+  box-shadow: 0 3px 0 var(--pink-deep);
+}
+.nav .music__btn:hover:not(:disabled) { background: var(--pink-deep); transform: translateY(-2px); }
+.nav .music__btn:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 0 var(--pink-deep); }
+
+.music__disc { width: 26px; height: 26px; }
+.music.is-playing .music__disc { animation: spin 3s linear infinite; }

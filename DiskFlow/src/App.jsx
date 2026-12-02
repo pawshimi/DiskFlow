@@ -9,6 +9,8 @@ import SCANDisk from './pages/SCAN/SCANDisk.jsx'
 import ChatBot from './share/ChatBot.jsx'
 import Backdrop from './share/Backdrop.jsx'
 import { MascotIcon } from './share/Mascot.jsx'
+import MusicPlayer from './share/MusicPlayer.jsx'
+
 
 export default function App() {
   return (
@@ -20,6 +22,7 @@ export default function App() {
         <NavLink to="/fcfs">FCFS</NavLink>
         <NavLink to="/sstf">SSTF</NavLink>
         <NavLink to="/scan">SCAN</NavLink>
+        <MusicPlayer /> 
       </nav>
       <main className="page">
         <Routes>
