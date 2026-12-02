@@ -5,6 +5,26 @@ const GEMINI_MODEL = 'gemini-3-flash-preview';
 
 const SYSTEM_PROMPT = `Kamu adalah Diska, asisten virtual ramah dan cerdas untuk aplikasi DiskFlow (simulator algoritma penjadwalan disk: FCFS, SSTF, dan SCAN). Jawab pertanyaan pengguna seputar konsep sistem operasi, cara kerja algoritma penjadwalan disk, perhitungan total head movement, serta penggunaan simulator DiskFlow secara jelas, ringkas, dan mudah dipahami dalam Bahasa Indonesia.`;
 
+function formatMessage(text) {
+  return text.split('\n').map((line, lineIdx) => {
+    const cleanLine = line.replace(/^\s*[\*\-]\s+/, '• ');
+    const parts = cleanLine.split(/(\*\*[^*]+\*\*)/g);
+    return (
+      <div key={lineIdx} style={{ minHeight: cleanLine === '' ? '0.6em' : 'auto' }}>
+        {parts.map((part, partIdx) =>
+          part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
+            <strong key={partIdx} style={{ fontWeight: 800 }}>
+              {part.slice(2, -2)}
+            </strong>
+          ) : (
+            <span key={partIdx}>{part}</span>
+          )
+        )}
+      </div>
+    );
+  });
+}
+
 export default function ChatBot() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
@@ -146,14 +166,12 @@ export default function ChatBot() {
                   borderRadius: 18,
                   fontSize: 14,
                   lineHeight: 1.45,
-                  background: msg.sender === 'user' ? '#63B382' : 'white',
-                  color: msg.sender === 'user' ? 'white' : '#4A3A46',
-                  border:
-                    msg.sender === 'user' ? 'none' : '1.5px solid #FBCFE0',
-                  whiteSpace: 'pre-wrap',
+                  background: msg.sender === 'user' ? '#63B382' : '#FFF',
+                  color: msg.sender === 'user' ? 'white' : '#4A3B40',
+                  // ...style lainnya
                 }}
               >
-                {msg.text}
+                {msg.sender !== 'user' ? formatMessage(msg.text) : msg.text}
               </div>
             ))}
             {loading && (
