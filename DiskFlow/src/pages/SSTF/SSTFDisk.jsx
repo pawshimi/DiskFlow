@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../../share/Icon.jsx'
+import StepNarration from '../../share/StepNarration.jsx'
 import DiskView from '../../share/DiskView.jsx'
 import InputForm from '../../share/InputForm.jsx'
 import ModeTabs from '../../share/ModeTabs.jsx'
@@ -110,6 +111,7 @@ export default function SSTFDisk() {
             <div><small>Request terlayani</small><b>{served} / {res.n}</b></div>
             <div><small>Posisi head</small><b>{Math.round(pos)}</b></div>
           </div>
+          <StepNarration name="SSTF" path={res.path} max={res.max} upto={Math.min(reached + 2, res.path.length)} done={reached >= res.path.length - 1} />
           <DiskView path={res.path} max={res.max} pos={pos} reached={reached}
             spinning={playing} overlay={overlay} rpm={rpm} />
           <h3>Urutan layanan</h3>

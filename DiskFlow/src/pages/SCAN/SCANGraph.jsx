@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from '../../share/Icon.jsx'
+import StepNarration from '../../share/StepNarration.jsx'
 import DiskChart from '../../share/DiskChart.jsx'
 import StepTable from '../../share/StepTable.jsx'
 import InputForm from '../../share/InputForm.jsx'
@@ -62,6 +63,7 @@ export default function SCANGraph() {
             <div><small>Rata-rata / request</small><b>{(total / res.n).toFixed(2)}</b></div>
             <div><small>Langkah</small><b>{step - 1} / {last - 1}</b></div>
           </div>
+          <StepNarration name="SCAN" path={res.path} max={res.max} upto={step} done={step >= last} />
           <DiskChart series={[{ name: 'SCAN', path: res.path, color: COLORS['SCAN'] }]}
             max={res.max} count={step} title="Pergerakan Head Disk - SCAN" />
           <StepTable path={res.path} step={step} />
